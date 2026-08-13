@@ -88,16 +88,15 @@ namespace {
         std::vector<vk::QueueFamilyProperties> queueFamilyProperties = renderer.physicalDevice->getQueueFamilyProperties();
 
         for (uint32_t qfpIndex = 0; qfpIndex < queueFamilyProperties.size(); ++qfpIndex) {
-            if ((queueFamilyProperties[qfpIndex].queueFlags & vk::QueueFlagBits::eGraphics) &&
+            if ((queueFamilyProperties[qfpIndex].queueFlags & (vk::QueueFlagBits::eGraphics | vk::QueueFlagBits::eCompute)) &&
                 renderer.physicalDevice->getSurfaceSupportKHR(qfpIndex, *renderer.surface)) {
                 renderer.queueFamilyIndex = qfpIndex;
                 break;
                 }
         }
 
-        if (renderer.queueFamilyIndex == std::numeric_limits<uint32_t>::max()) {
+        if (renderer.queueFamilyIndex == std::numeric_limits<uint32_t>::max())
             throw std::runtime_error("Could not find a queue family supporting both graphics and present!");
-        }
 
         float queuePriority = 0.5f;
         vk::DeviceQueueCreateInfo deviceQueueCreateInfo{
@@ -159,7 +158,7 @@ namespace {
 
             auto queueFamilies = pd.getQueueFamilyProperties();
             bool supportsGraphics = std::ranges::any_of(queueFamilies, [](auto const &qfp) {
-                return !!(qfp.queueFlags & vk::QueueFlagBits::eGraphics);
+                return !!(qfp.queueFlags & (vk::QueueFlagBits::eGraphics) | vk::QueueFlagBits::eCompute);
             });
 
             std::vector<const char*> requiredExtensions = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
